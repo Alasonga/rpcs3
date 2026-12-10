@@ -552,6 +552,7 @@
     <ClCompile Include="Emu\RetroAchievements\ra_popups.cpp" />
     <ClCompile Include="Emu\RetroAchievements\ra_web_api.cpp" />
     <ClCompile Include="Emu\ra_config.cpp" />
+    <ClCompile Include="Emu\RSX\Overlays\overlay_ra_achievement_list.cpp" />
     <ClCompile Include="Emu\RSX\Overlays\overlay_ra_indicators.cpp" />
     <ClCompile Include="Emu\RSX\RSXFIFO.cpp" />
     <ClCompile Include="Emu\RSX\RSXOffload.cpp" />
@@ -843,6 +844,7 @@
     <ClInclude Include="Emu\RetroAchievements.h" />
     <ClInclude Include="Emu\RetroAchievements\ra_internal.h" />
     <ClInclude Include="Emu\ra_config.h" />
+    <ClInclude Include="Emu\RSX\Overlays\overlay_ra_achievement_list.h" />
     <ClInclude Include="Emu\RSX\Overlays\overlay_ra_indicators.h" />
     <ClInclude Include="Emu\RSX\Overlays\overlay_message_dialog.h" />
     <ClInclude Include="Emu\RSX\Overlays\overlay_osk.h" />

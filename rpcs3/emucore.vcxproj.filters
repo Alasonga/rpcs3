@@ -980,6 +980,9 @@
     <ClCompile Include="Emu\ra_config.cpp">
       <Filter>Emu\RetroAchievements</Filter>
     </ClCompile>
+    <ClCompile Include="Emu\RSX\Overlays\overlay_ra_achievement_list.cpp">
+      <Filter>Emu\GPU\RSX\Overlays</Filter>
+    </ClCompile>
     <ClCompile Include="Emu\RSX\Overlays\overlay_ra_indicators.cpp">
       <Filter>Emu\GPU\RSX\Overlays</Filter>
     </ClCompile>
@@ -2412,6 +2415,9 @@
     </ClInclude>
     <ClInclude Include="Emu\ra_config.h">
       <Filter>Emu\RetroAchievements</Filter>
+    </ClInclude>
+    <ClInclude Include="Emu\RSX\Overlays\overlay_ra_achievement_list.h">
+      <Filter>Emu\GPU\RSX\Overlays</Filter>
     </ClInclude>
     <ClInclude Include="Emu\RSX\Overlays\overlay_ra_indicators.h">
       <Filter>Emu\GPU\RSX\Overlays</Filter>

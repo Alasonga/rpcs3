@@ -763,6 +763,7 @@ if(RPCS3_RA_ENABLED)
         RetroAchievements/ra_popups.cpp
         RetroAchievements/ra_web_api.cpp
         ra_config.cpp
+        RSX/Overlays/overlay_ra_achievement_list.cpp
         RSX/Overlays/overlay_ra_indicators.cpp
     )
     target_link_libraries(rpcs3_emu PRIVATE 3rdparty::rcheevos)
