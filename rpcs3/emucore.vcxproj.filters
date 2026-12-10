@@ -965,6 +965,9 @@
     <ClCompile Include="Emu\RetroAchievements\ra_http.cpp">
       <Filter>Emu\RetroAchievements</Filter>
     </ClCompile>
+    <ClCompile Include="Emu\RetroAchievements\ra_integration.cpp">
+      <Filter>Emu\RetroAchievements</Filter>
+    </ClCompile>
     <ClCompile Include="Emu\RetroAchievements\ra_memory.cpp">
       <Filter>Emu\RetroAchievements</Filter>
     </ClCompile>

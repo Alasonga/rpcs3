@@ -25,6 +25,9 @@
 #endif
 
 #include "Emu/Audio/audio_utils.h"
+#ifdef RPCS3_RA_ENABLED
+#include "Emu/RetroAchievements.h"
+#endif
 #include "Emu/Cell/Modules/cellSysutil.h"
 #include "Emu/Io/Null/null_camera_handler.h"
 #include "Emu/Io/Null/null_music_handler.h"
@@ -345,6 +348,10 @@ void gui_application::Init()
 	if (m_main_window)
 	{
 		register_device_notification(m_main_window->winId());
+
+#if defined(RPCS3_RA_ENABLED) && defined(RC_CLIENT_SUPPORTS_RAINTEGRATION)
+		rpcs3::ra::load_integration(reinterpret_cast<HWND>(m_main_window->winId()));
+#endif
 	}
 #endif
 }
@@ -726,9 +733,27 @@ std::unique_ptr<gs_frame> gui_application::get_gs_frame()
 	}
 #endif
 
+#if defined(RPCS3_RA_ENABLED) && defined(RC_CLIENT_SUPPORTS_RAINTEGRATION)
+	connect(m_game_window, &gs_frame::visibilityChanged, this, [this](QWindow::Visibility visibility)
+	{
+		if (visibility != QWindow::Hidden && visibility != QWindow::Minimized && m_game_window)
+		{
+			rpcs3::ra::set_main_window(reinterpret_cast<void*>(m_game_window->winId()));
+		}
+	});
+#endif
+
 	connect(m_game_window, &gs_frame::destroyed, this, [this]()
 	{
 		gui_log.notice("gui_application: Deleting old game window");
+
+#if defined(RPCS3_RA_ENABLED) && defined(RC_CLIENT_SUPPORTS_RAINTEGRATION)
+		if (m_main_window)
+		{
+			rpcs3::ra::set_main_window(reinterpret_cast<void*>(m_main_window->winId()));
+		}
+#endif
+
 		m_game_window = nullptr;
 
 #ifdef _WIN32
