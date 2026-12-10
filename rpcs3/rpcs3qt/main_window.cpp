@@ -67,8 +67,10 @@
 
 #include "rpcs3_version.h"
 #ifdef RPCS3_RA_ENABLED
+#include "ra_settings_dialog.h"
 #include "ra_dialogs.h"
 #include "Emu/RetroAchievements.h"
+#include "Emu/ra_config.h"
 #endif
 #include "Emu/IdManager.h"
 #include "Emu/VFS.h"
@@ -268,6 +270,12 @@ void main_window::Init()
 	{
 		ui->menuUpdate_Available->menuAction()->setVisible(update_available);
 	});
+#endif
+
+#ifdef RPCS3_RA_ENABLED
+	connect(ui->menuRetroAchievements, &QMenu::aboutToShow, this, &main_window::UpdateRAMenu);
+#else
+	ui->menuRetroAchievements->menuAction()->setVisible(false);
 #endif
 
 #ifdef RPCS3_UPDATE_SUPPORTED
@@ -494,6 +502,155 @@ void main_window::OnPlayOrPause()
 	}
 }
 
+#ifdef RPCS3_RA_ENABLED
+void main_window::open_ra_settings()
+{
+	ra_settings_dialog dlg(this);
+	dlg.exec();
+}
+
+#ifdef RC_CLIENT_SUPPORTS_RAINTEGRATION
+// IDs come from RA_Resource.h in the RAIntegration source.
+static bool is_hardcore_blocked_tool(u32 id)
+{
+	constexpr u32 IDM_RA_FILES_MEMORYBOOKMARKS = 1703;
+	constexpr u32 IDM_RA_FILES_MEMORYFINDER = 1705;
+	constexpr u32 IDM_RA_FILES_ACHIEVEMENTEDITOR = 1708;
+	constexpr u32 IDM_RA_FILES_CODENOTES = 1709;
+	constexpr u32 IDM_RA_FILES_OPENALL = 1719;
+	constexpr u32 IDM_RA_FILES_POINTERFINDER = 1720;
+	constexpr u32 IDM_RA_FILES_POINTERINSPECTOR = 1721;
+
+	return id == IDM_RA_FILES_MEMORYBOOKMARKS || id == IDM_RA_FILES_MEMORYFINDER || id == IDM_RA_FILES_ACHIEVEMENTEDITOR ||
+	       id == IDM_RA_FILES_CODENOTES || id == IDM_RA_FILES_OPENALL || id == IDM_RA_FILES_POINTERFINDER ||
+	       id == IDM_RA_FILES_POINTERINSPECTOR;
+}
+
+static void restart_in_hardcore_mode(QWidget* parent)
+{
+	if (!ra_dialogs::confirm_hardcore_restart(parent))
+	{
+		return;
+	}
+
+	g_cfg_ra.hardcore.set(true);
+	g_cfg_ra.save();
+	rpcs3::ra::set_hardcore(true);
+	rpcs3::ra::consume_pending_hardcore_restart();
+	Emu.Restart(false);
+}
+
+static bool ask_disable_hardcore_for_tool(QWidget* parent)
+{
+	return QMessageBox::question(parent,
+		main_window::tr("Hardcore Mode"),
+		main_window::tr("This tool is not available in Hardcore Mode.\nDisable Hardcore Mode?"),
+		QMessageBox::Yes | QMessageBox::No,
+		QMessageBox::No) == QMessageBox::Yes;
+}
+
+static void finish_integration_menu_item(QWidget* parent, bool is_hardcore_toggle)
+{
+	if (is_hardcore_toggle)
+	{
+		const bool client_hc = rpcs3::ra::query_client_hardcore_state();
+		if (client_hc != g_cfg_ra.hardcore.get())
+		{
+			g_cfg_ra.hardcore.set(client_hc);
+			g_cfg_ra.save();
+		}
+	}
+
+	if (!rpcs3::ra::consume_pending_hardcore_restart())
+	{
+		return;
+	}
+
+	if (ra_dialogs::confirm_hardcore_restart(parent))
+	{
+		Emu.Restart(false);
+	}
+	else
+	{
+		rpcs3::ra::cancel_hardcore_enable();
+	}
+}
+
+// A DLL dialog on the main thread fires Qt timers that crash in asmjit (0xE06D7363).
+static void run_integration_menu_item(QWidget* parent, u32 id, bool is_hardcore_toggle)
+{
+	std::thread([parent, id, is_hardcore_toggle]()
+	{
+		rpcs3::ra::activate_menu_item(id);
+
+		Emu.CallFromMainThread([parent, is_hardcore_toggle]()
+		{
+			finish_integration_menu_item(parent, is_hardcore_toggle);
+		});
+	}).detach();
+}
+
+#endif
+
+void main_window::UpdateRAMenu()
+{
+	ui->menuRetroAchievements->clear();
+
+	QAction* login_action = ui->menuRetroAchievements->addAction(rpcs3::ra::is_logged_in() ? tr("Settings") : tr("Login"));
+	connect(login_action, &QAction::triggered, this, &main_window::open_ra_settings);
+
+#ifdef RC_CLIENT_SUPPORTS_RAINTEGRATION
+	if (rpcs3::ra::is_integration_loaded())
+	{
+		const auto items = rpcs3::ra::get_menu_items();
+		if (!items.empty())
+		{
+			ui->menuRetroAchievements->addSeparator();
+		}
+
+		for (const auto& item : items)
+		{
+			if (item.id == 0)
+			{
+				ui->menuRetroAchievements->addSeparator();
+				continue;
+			}
+			QAction* action = ui->menuRetroAchievements->addAction(QString::fromStdString(item.label));
+			action->setEnabled(item.enabled);
+			if (item.checked)
+			{
+				action->setCheckable(true);
+				action->setChecked(true);
+			}
+			const uint32_t id = item.id;
+			const bool is_hardcore_toggle = (item.label == "&Hardcore Mode");
+			const bool is_dev_tool = is_hardcore_blocked_tool(id);
+			connect(action, &QAction::triggered, this, [this, id, is_hardcore_toggle, is_dev_tool]()
+			{
+				if (is_dev_tool && rpcs3::ra::is_hardcore_enforced() && !Emu.IsStopped())
+				{
+					if (!ask_disable_hardcore_for_tool(this))
+					{
+						return;
+					}
+
+					rpcs3::ra::cancel_hardcore_enable();
+				}
+
+				if (is_hardcore_toggle && !rpcs3::ra::is_hardcore_enforced() && !Emu.IsStopped())
+				{
+					restart_in_hardcore_mode(this);
+					return;
+				}
+
+				run_integration_menu_item(this, id, is_hardcore_toggle);
+			});
+		}
+	}
+#endif
+}
+#endif
+
 void main_window::Boot(const std::string& path, const std::string& title_id, bool direct, bool refresh_list, cfg_mode config_mode, const std::string& config_path)
 {
 	if (Emu.IsBootingRestricted())
@@ -508,6 +665,18 @@ void main_window::Boot(const std::string& path, const std::string& title_id, boo
 
 	// A manual boot from the game list bypasses Big Picture Mode, so exiting it shouldn't relaunch Big Picture Mode.
 	Emu.DeactivateBigPictureMode();
+
+#ifdef RPCS3_RA_ENABLED
+	if (rpcs3::ra::is_integration_loaded() && rpcs3::ra::has_modifications())
+	{
+		if (QMessageBox::question(this, tr("RetroAchievements"),
+			tr("You have unsaved RetroAchievements changes.\nLoading a new game will discard them. Proceed?"),
+			QMessageBox::Yes | QMessageBox::No, QMessageBox::No) == QMessageBox::No)
+		{
+			return;
+		}
+	}
+#endif
 
 	Emu.GracefulShutdown(false);
 

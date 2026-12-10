@@ -587,6 +587,9 @@
     <ClCompile Include="rpcs3qt\ra_dialogs.cpp">
       <Filter>Gui\retroachievements</Filter>
     </ClCompile>
+    <ClCompile Include="rpcs3qt\ra_settings_dialog.cpp">
+      <Filter>Gui\retroachievements</Filter>
+    </ClCompile>
     <ClCompile Include="QTGeneratedFiles\Debug\moc_trophy_manager_dialog.cpp">
       <Filter>Generated Files\Debug</Filter>
     </ClCompile>
@@ -671,7 +674,13 @@
     <ClCompile Include="QTGeneratedFiles\Debug\moc_cheat_manager.cpp">
       <Filter>Generated Files\Debug</Filter>
     </ClCompile>
+    <ClCompile Include="QTGeneratedFiles\Debug\moc_ra_settings_dialog.cpp">
+      <Filter>Generated Files\Debug</Filter>
+    </ClCompile>
     <ClCompile Include="QTGeneratedFiles\Release\moc_cheat_manager.cpp">
+      <Filter>Generated Files\Release</Filter>
+    </ClCompile>
+    <ClCompile Include="QTGeneratedFiles\Release\moc_ra_settings_dialog.cpp">
       <Filter>Generated Files\Release</Filter>
     </ClCompile>
     <ClCompile Include="QTGeneratedFiles\Debug\moc_pkg_install_dialog.cpp">
@@ -1751,6 +1760,9 @@
     </CustomBuild>
     <CustomBuild Include="rpcs3qt\cheat_manager.h">
       <Filter>Gui\cheat manager</Filter>
+    </CustomBuild>
+    <CustomBuild Include="rpcs3qt\ra_settings_dialog.h">
+      <Filter>Gui\retroachievements</Filter>
     </CustomBuild>
     <CustomBuild Include="rpcs3qt\pkg_install_dialog.h">
       <Filter>Gui\misc dialogs</Filter>

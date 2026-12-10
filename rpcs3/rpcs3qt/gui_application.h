@@ -93,6 +93,10 @@ private:
 	void StartPlaytime(bool start_playtime);
 	void UpdatePlaytime();
 	void StopPlaytime();
+#if defined(WITH_DISCORD_RPC) && defined(RPCS3_RA_ENABLED)
+	void UpdateRAPresence();
+	void send_ra_presence(const std::string& rich_presence, const std::string& icon_url);
+#endif
 
 	void set_language_code(QString language_code);
 
@@ -109,7 +113,13 @@ private:
 	static s32 m_language_id;
 
 	QTimer m_timer;
+#if defined(WITH_DISCORD_RPC) && defined(RPCS3_RA_ENABLED)
+	QTimer m_timer_ra_rp;
+#endif
 	QElapsedTimer m_timer_playtime;
+	int64_t m_discord_start_timestamp = 0; // 0 while no game is running
+	std::string m_ra_last_rp_string;
+	std::string m_ra_last_icon_url;
 
 	std::deque<std::unique_ptr<QSoundEffect>> m_sound_effects{};
 

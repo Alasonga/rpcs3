@@ -52,6 +52,11 @@
 #include <QStyleHints>
 
 #include <clocale>
+#include <ctime>
+
+#if defined(WITH_DISCORD_RPC) && defined(RPCS3_RA_ENABLED)
+static constexpr int ra_presence_poll_ms = 1000;
+#endif
 
 #include "Emu/RSX/Core/RSXRendererFactory.h"
 #include "Emu/IdManager.h"
@@ -568,6 +573,9 @@ s32 gui_application::get_language_id()
 void gui_application::InitializeConnects()
 {
 	connect(&m_timer, &QTimer::timeout, this, &gui_application::UpdatePlaytime);
+#if defined(WITH_DISCORD_RPC) && defined(RPCS3_RA_ENABLED)
+	connect(&m_timer_ra_rp, &QTimer::timeout, this, &gui_application::UpdateRAPresence);
+#endif
 	connect(this, &gui_application::OnEmulatorRun, this, &gui_application::StartPlaytime);
 	connect(this, &gui_application::OnEmulatorStop, this, &gui_application::StopPlaytime);
 	connect(this, &gui_application::OnEmulatorPause, this, &gui_application::StopPlaytime);
@@ -580,12 +588,14 @@ void gui_application::InitializeConnects()
 		// Discord Rich Presence Integration
 		if (m_gui_settings->GetValue(gui::m_richPresence).toBool())
 		{
+			m_discord_start_timestamp = std::time(nullptr);
 			discord::update_presence(Emu.GetTitleID(), Emu.GetTitle());
 		}
 	});
 	connect(this, &gui_application::OnEmulatorStop, [this]()
 	{
 		// Discord Rich Presence Integration
+		m_discord_start_timestamp = 0;
 		if (m_gui_settings->GetValue(gui::m_richPresence).toBool())
 		{
 			discord::update_presence(m_gui_settings->GetValue(gui::m_discordState).toString().toStdString());
@@ -1180,6 +1190,11 @@ void gui_application::StartPlaytime(bool start_playtime = true)
 	m_persistent_settings->SetLastPlayed(serial, QDateTime::currentDateTime().toString(gui::persistent::last_played_date_format), true);
 	m_timer_playtime.start();
 	m_timer.start(10000); // Update every 10 seconds in case the emulation crashes
+#if defined(WITH_DISCORD_RPC) && defined(RPCS3_RA_ENABLED)
+	m_ra_last_rp_string.clear();
+	m_ra_last_icon_url.clear();
+	m_timer_ra_rp.start(ra_presence_poll_ms);
+#endif
 }
 
 void gui_application::UpdatePlaytime()
@@ -1200,11 +1215,57 @@ void gui_application::UpdatePlaytime()
 
 	m_persistent_settings->AddPlaytime(serial, m_timer_playtime.restart(), false);
 	m_persistent_settings->SetLastPlayed(serial, QDateTime::currentDateTime().toString(gui::persistent::last_played_date_format), true);
+
+#if defined(WITH_DISCORD_RPC) && defined(RPCS3_RA_ENABLED)
+	if (m_gui_settings->GetValue(gui::m_richPresence).toBool() && m_discord_start_timestamp != 0)
+	{
+		send_ra_presence(rpcs3::ra::get_discord_state(), rpcs3::ra::get_game_icon_url());
+	}
+#endif
 }
+
+#if defined(WITH_DISCORD_RPC) && defined(RPCS3_RA_ENABLED)
+void gui_application::send_ra_presence(const std::string& rich_presence, const std::string& icon_url)
+{
+	const std::string title = Emu.GetTitle();
+	const std::string icon_text = icon_url.empty() ? std::string{} : title;
+
+	if (!rich_presence.empty())
+	{
+		discord::update_presence(rich_presence, title, false, m_discord_start_timestamp, icon_url, icon_text);
+	}
+	else
+	{
+		discord::update_presence(Emu.GetTitleID(), title, false, m_discord_start_timestamp, icon_url, icon_text);
+	}
+}
+
+void gui_application::UpdateRAPresence()
+{
+	if (!m_gui_settings->GetValue(gui::m_richPresence).toBool() || m_discord_start_timestamp == 0)
+		return;
+
+	const std::string rich_presence = rpcs3::ra::get_discord_state();
+	const std::string icon_url = rpcs3::ra::get_game_icon_url();
+
+	if (rich_presence == m_ra_last_rp_string && icon_url == m_ra_last_icon_url)
+		return;
+
+	m_ra_last_rp_string = rich_presence;
+	m_ra_last_icon_url = icon_url;
+
+	send_ra_presence(rich_presence, icon_url);
+}
+#endif
 
 void gui_application::StopPlaytime()
 {
 	m_timer.stop();
+#if defined(WITH_DISCORD_RPC) && defined(RPCS3_RA_ENABLED)
+	m_timer_ra_rp.stop();
+	m_ra_last_rp_string.clear();
+	m_ra_last_icon_url.clear();
+#endif
 
 	if (!m_timer_playtime.isValid())
 		return;

@@ -98,6 +98,10 @@ public Q_SLOTS:
 
 private Q_SLOTS:
 	void OnPlayOrPause();
+#ifdef RPCS3_RA_ENABLED
+	void open_ra_settings();
+	void UpdateRAMenu();
+#endif
 	void Boot(const std::string& path, const std::string& title_id = "", bool direct = false, bool refresh_list = false, cfg_mode config_mode = cfg_mode::custom, const std::string& config_path = "");
 	void BootElf();
 	void BootTest();

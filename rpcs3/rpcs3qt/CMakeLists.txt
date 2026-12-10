@@ -197,7 +197,7 @@ endif()
 
 if(RPCS3_RA_ENABLED)
     target_compile_definitions(rpcs3_ui PRIVATE RPCS3_RA_ENABLED=1)
-    target_sources(rpcs3_ui PRIVATE ra_dialogs.cpp)
+    target_sources(rpcs3_ui PRIVATE ra_settings_dialog.cpp ra_dialogs.cpp)
     target_include_directories(rpcs3_ui PRIVATE
         "${CMAKE_SOURCE_DIR}/3rdparty/rcheevos/rcheevos/include"
     )
