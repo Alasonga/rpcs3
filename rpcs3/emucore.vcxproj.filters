@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
+    <Filter Include="Emu\RetroAchievements">
+      <UniqueIdentifier>{d63657ef-7335-45db-b0a8-8df7663ff6b2}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
     <Filter Include="Crypto">
       <UniqueIdentifier>{d614f6ff-cd3b-40c4-8a76-1ff82b68d3d4}</UniqueIdentifier>
     </Filter>
@@ -949,6 +954,30 @@
       <Filter>Emu\GPU\RSX\Overlays</Filter>
     </ClCompile>
     <ClCompile Include="Emu\RSX\Overlays\overlay_trophy_notification.cpp">
+      <Filter>Emu\GPU\RSX\Overlays</Filter>
+    </ClCompile>
+    <ClCompile Include="Emu\RetroAchievements.cpp">
+      <Filter>Emu\RetroAchievements</Filter>
+    </ClCompile>
+    <ClCompile Include="Emu\RetroAchievements\ra_account.cpp">
+      <Filter>Emu\RetroAchievements</Filter>
+    </ClCompile>
+    <ClCompile Include="Emu\RetroAchievements\ra_http.cpp">
+      <Filter>Emu\RetroAchievements</Filter>
+    </ClCompile>
+    <ClCompile Include="Emu\RetroAchievements\ra_memory.cpp">
+      <Filter>Emu\RetroAchievements</Filter>
+    </ClCompile>
+    <ClCompile Include="Emu\RetroAchievements\ra_popups.cpp">
+      <Filter>Emu\RetroAchievements</Filter>
+    </ClCompile>
+    <ClCompile Include="Emu\RetroAchievements\ra_web_api.cpp">
+      <Filter>Emu\RetroAchievements</Filter>
+    </ClCompile>
+    <ClCompile Include="Emu\ra_config.cpp">
+      <Filter>Emu\RetroAchievements</Filter>
+    </ClCompile>
+    <ClCompile Include="Emu\RSX\Overlays\overlay_ra_indicators.cpp">
       <Filter>Emu\GPU\RSX\Overlays</Filter>
     </ClCompile>
     <ClCompile Include="Emu\RSX\Overlays\overlay_list_view.cpp">
@@ -2370,6 +2399,18 @@
       <Filter>Emu\GPU\RSX\Overlays</Filter>
     </ClInclude>
     <ClInclude Include="Emu\RSX\Overlays\overlay_message.h">
+      <Filter>Emu\GPU\RSX\Overlays</Filter>
+    </ClInclude>
+    <ClInclude Include="Emu\RetroAchievements.h">
+      <Filter>Emu\RetroAchievements</Filter>
+    </ClInclude>
+    <ClInclude Include="Emu\RetroAchievements\ra_internal.h">
+      <Filter>Emu\RetroAchievements</Filter>
+    </ClInclude>
+    <ClInclude Include="Emu\ra_config.h">
+      <Filter>Emu\RetroAchievements</Filter>
+    </ClInclude>
+    <ClInclude Include="Emu\RSX\Overlays\overlay_ra_indicators.h">
       <Filter>Emu\GPU\RSX\Overlays</Filter>
     </ClInclude>
     <ClInclude Include="Emu\RSX\Overlays\overlay_message_dialog.h">

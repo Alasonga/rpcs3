@@ -32,6 +32,9 @@
 #include "Utils/rsx_serde.hpp"
 
 #include "util/asm.hpp"
+#ifdef RPCS3_RA_ENABLED
+#include "Emu/RetroAchievements.h"
+#endif
 
 #include <span>
 #include <thread>
@@ -2284,6 +2287,10 @@ namespace rsx
 			Emu.Pause();
 			thread_ctrl::wait_for(30'000);
 		}
+
+#ifdef RPCS3_RA_ENABLED
+		rpcs3::ra::on_frame_end();
+#endif
 
 		// Reset current stats
 		ctx->stats = {};

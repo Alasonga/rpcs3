@@ -14,6 +14,10 @@
 #include "Emu/savestate_utils.hpp"
 #include "Emu/cache_utils.hpp"
 
+#ifdef RPCS3_RA_ENABLED
+#include "RetroAchievements.h"
+#endif
+
 #include "Emu/Cell/ErrorCodes.h"
 #include "Emu/Cell/PPUThread.h"
 #include "Emu/Cell/PPUDisAsm.h"
@@ -829,6 +833,10 @@ void Emulator::Init()
 	{
 		g_fxo->init<SkylanderPortalIPCServerManager>(true);
 	}
+
+#ifdef RPCS3_RA_ENABLED
+	rpcs3::ra::initialize();
+#endif
 }
 
 void Emulator::SetUsr(const std::string& user)
@@ -1260,6 +1268,13 @@ game_boot_result Emulator::Load(const std::string& title_id, bool is_disc_patch,
 		else
 		{
 			m_ar = make_savestate_reader(m_path);
+
+#ifdef RPCS3_RA_ENABLED
+			if (m_ar)
+			{
+				rpcs3::ra::on_savestate_load(m_path);
+			}
+#endif
 
 			m_boot_source_type = CELL_GAME_GAMETYPE_SYS;
 		}
@@ -2867,6 +2882,10 @@ void Emulator::Run(bool start_playtime)
 
 	g_emu_callbacks.on_run(start_playtime);
 
+#ifdef RPCS3_RA_ENABLED
+	rpcs3::ra::on_game_start();
+#endif
+
 	m_pause_start_time = 0;
 	m_pause_amend_time = 0;
 
@@ -4081,6 +4100,9 @@ void Emulator::Kill(bool allow_autoexit, bool savestate, savestate_stage* save_s
 				}
 
 				sys_log.success("Saved savestate! path='%s' (file_size=0x%x (%d MiB), time_to_save=%gs)", path, file_stat.size, utils::aligned_div<u64>(file_stat.size, 1u << 20), (get_system_time() - start_time) / 1000000.);
+#ifdef RPCS3_RA_ENABLED
+				rpcs3::ra::save_progress(path);
+#endif
 
 				if (!g_cfg.savestate.suspend_emu)
 				{
@@ -4295,6 +4317,9 @@ void Emulator::Kill(bool allow_autoexit, bool savestate, savestate_stage* save_s
 				};
 			}
 
+#ifdef RPCS3_RA_ENABLED
+			rpcs3::ra::on_game_stop();
+#endif
 			g_emu_callbacks.on_stop();
 
 			// Always Enable display sleep, not only if it was prevented.
@@ -4402,6 +4427,10 @@ void Emulator::CleanUp()
 #ifdef HAVE_OPENXR
 	// The OpenXR thread is not part of the emulation, so it has to be stopped separately before the program exits
 	openxr::stop_thread();
+#endif
+
+#ifdef RPCS3_RA_ENABLED
+	rpcs3::ra::shutdown();
 #endif
 
 	// Deinitialize object manager to prevent any hanging objects at program exit
