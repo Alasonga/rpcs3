@@ -48,6 +48,7 @@ cmake ..                                               \
     -DUSE_SYSTEM_SDL=ON                                \
     -DUSE_SYSTEM_FFMPEG=ON                             \
     -DUSE_DISCORD_RPC=ON                               \
+    -DRPCS3_RA_ENABLED=ON                               \
     -DOpenGL_GL_PREFERENCE=LEGACY                      \
     -DLLVM_DIR=/opt/llvm/lib/cmake/llvm                \
     -DSTATIC_LINK_LLVM=ON                              \
