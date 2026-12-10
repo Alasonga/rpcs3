@@ -6,6 +6,10 @@
 #include "Emu/CPU/CPUDisAsm.h"
 #include "Emu/Cell/lv2/sys_spu.h"
 
+#ifdef RPCS3_RA_ENABLED
+#include "Emu/RetroAchievements.h"
+#endif
+
 #include <QFontDatabase>
 #include <QVBoxLayout>
 #include <QMessageBox>
@@ -99,6 +103,14 @@ instruction_editor_dialog::instruction_editor_dialog(QWidget *parent, u32 _pc, C
 	// Events
 	connect(button_ok, &QAbstractButton::clicked, [this]()
 	{
+#ifdef RPCS3_RA_ENABLED
+		if (rpcs3::ra::is_hardcore_enforced())
+		{
+			QMessageBox::information(this, tr("Hardcore Mode"),
+				tr("Instruction editing is not available in Hardcore Mode."));
+			return;
+		}
+#endif
 		const auto cpu = m_get_cpu();
 
 		if (!cpu)

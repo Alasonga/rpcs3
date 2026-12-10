@@ -919,6 +919,7 @@
     <ClCompile Include="rpcs3qt\vfs_tool_dialog.cpp" />
     <ClCompile Include="rpcs3qt\video_label.cpp" />
     <ClCompile Include="rpcs3qt\_discord_utils.cpp" />
+    <ClCompile Include="rpcs3qt\ra_dialogs.cpp" />
     <ClCompile Include="rpcs3qt\find_dialog.cpp" />
     <ClCompile Include="rpcs3qt\config_database.cpp" />
     <ClCompile Include="rpcs3qt\game_compatibility.cpp" />
@@ -1886,6 +1887,7 @@
     <ClInclude Include="rpcs3qt\uuid.h" />
     <ClInclude Include="rpcs3qt\video_label.h" />
     <ClInclude Include="rpcs3qt\_discord_utils.h" />
+    <ClInclude Include="rpcs3qt\ra_dialogs.h" />
     <CustomBuild Include="rpcs3qt\find_dialog.h">
       <AdditionalInputs Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(QTDIR)\bin\moc.exe;%(FullPath)</AdditionalInputs>
       <Message Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Moc%27ing %(Identity)...</Message>

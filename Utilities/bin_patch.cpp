@@ -1670,6 +1670,105 @@ void patch_engine::apply(std::vector<u32>& applied_total, const std::string& nam
 	std::sort(applied_total.begin(), applied_total.end());
 }
 
+template <typename Map>
+static const typename Map::mapped_type* find_exact_or_all(const Map& map, const std::string& key)
+{
+	if (const auto it = map.find(key); it != map.end())
+	{
+		return &it->second;
+	}
+
+	if (const auto it = map.find(patch_key::all); it != map.end())
+	{
+		return &it->second;
+	}
+
+	return nullptr;
+}
+
+std::vector<const patch_engine::patch_info*> patch_engine::get_enabled_patches() const
+{
+	const std::string& serial = Emu.GetTitleID();
+	const std::string& app_version = Emu.GetAppVersion();
+
+	std::vector<const patch_info*> result;
+
+	for (const auto& [name, container] : m_map)
+	{
+		for (const auto& [description, patch] : container.patch_info_map)
+		{
+			for (const auto& [title, serials] : patch.titles)
+			{
+				const patch_app_versions* app_versions = find_exact_or_all(serials, serial);
+				if (!app_versions)
+				{
+					continue;
+				}
+
+				const auto* versioned = find_exact_or_all(*app_versions, app_version);
+				if (versioned && versioned->enabled)
+				{
+					result.push_back(&patch);
+					break;
+				}
+			}
+		}
+	}
+
+	return result;
+}
+
+bool patch_engine::violates_hardcore_rules(const patch_info& patch)
+{
+	static const std::set<std::string> safe_groups = {
+		"FPS", "AR", "Aspect ratio (HUD/Menus)", "Motion Blur", "SPUMLAA", "CustomServer"
+	};
+	static const std::set<std::string> cheat_groups = {
+		"Cheat", "Cheats", "Hack", "Hacks"
+	};
+
+	if (!patch.patch_group.empty())
+	{
+		if (safe_groups.contains(patch.patch_group))
+		{
+			return false;
+		}
+
+		if (cheat_groups.contains(patch.patch_group))
+		{
+			return true;
+		}
+	}
+
+	// The keyword list comes from reading the official patch database.
+	const std::string combined = patch.description + " " + patch.notes;
+
+	static const std::string_view cheat_keywords[] = {
+		"Infinite", "God Mode", "Invincib", "No Damage", "Demigod", "Instagib",
+		"Hit Kill", "Never Decrease", "Never Fails", "Never Changes", "Keep Souls",
+		"Souls Never", "No Reload", "No Weapon Degrad", "No Fall Damage",
+		"Moon Gravity", "Money Multiplier", "Max Souls", "Max Cash", "Max Camo",
+		"Max Weapon", "on Gain", "Bypass Casino", "Continuous Combo",
+		"Enable Cheat", "Cheat Menu", "Can Always", "Has No Effect",
+		"Always Succeeds", "Autocomplete", "Skip motion control",
+		"Disable Vehicle Damage", "Disable speed limit", "All powers",
+		"Unlock All", "Unlock DLC", "V.A.T.S.", "Always Level", "Lucky Slots",
+		"Pickpocketing", "Instantly Complete", "from taking damage",
+		"from decreasing", "will never lose", "body deformation", "Items Never",
+		"Materials Never", "1-Hit",
+	};
+
+	for (const auto& kw : cheat_keywords)
+	{
+		if (combined.find(kw) != std::string::npos)
+		{
+			return true;
+		}
+	}
+
+	return patch.description.empty() && patch.notes.empty() && patch.patch_group.empty();
+}
+
 void patch_engine::unload(const std::string& name)
 {
 	if (!m_map.contains(name))

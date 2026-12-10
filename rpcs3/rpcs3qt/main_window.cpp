@@ -66,6 +66,10 @@
 #include <QDesktopServices>
 
 #include "rpcs3_version.h"
+#ifdef RPCS3_RA_ENABLED
+#include "ra_dialogs.h"
+#include "Emu/RetroAchievements.h"
+#endif
 #include "Emu/IdManager.h"
 #include "Emu/VFS.h"
 #include "Emu/vfs_config.h"
@@ -416,7 +420,15 @@ void main_window::handle_shortcut(gui::shortcuts::shortcut shortcut_key, const Q
 	case gui::shortcuts::shortcut::mw_pause:
 	{
 		if (status == system_state::running)
+		{
+#ifdef RPCS3_RA_ENABLED
+			if (!rpcs3::ra::check_can_pause())
+			{
+				break;
+			}
+#endif
 			Emu.Pause();
+		}
 		break;
 	}
 	case gui::shortcuts::shortcut::mw_start:
@@ -521,6 +533,13 @@ void main_window::Boot(const std::string& path, const std::string& title_id, boo
 	{
 		db_config = std::string(); // Set empty string to prevent another check in the emulator code
 	}
+
+#ifdef RPCS3_RA_ENABLED
+	if (is_savestate_compatible(path) && !ra_dialogs::allow_savestate_use(this))
+	{
+		return;
+	}
+#endif
 
 	if (const auto error = Emu.BootGame(path, title_id, direct, config_mode, config_path, db_config); error != game_boot_result::no_errors)
 	{
@@ -4436,6 +4455,13 @@ void main_window::dropEvent(QDropEvent* event)
 		const std::string path = drop_paths.first().toStdString();
 
 		gui_log.notice("Booting from drag and drop...");
+
+#ifdef RPCS3_RA_ENABLED
+		if (is_savestate_compatible(path) && !ra_dialogs::allow_savestate_use(this))
+		{
+			return;
+		}
+#endif
 
 		if (const auto error = Emu.BootGame(path, "", true); error != game_boot_result::no_errors)
 		{

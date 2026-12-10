@@ -56,6 +56,7 @@ enum class game_boot_result : u32
 	already_added,
 	currently_restricted,
 	database_config_missing,
+	hardcore_cheat_patches,
 };
 
 enum class boot_mode : u32

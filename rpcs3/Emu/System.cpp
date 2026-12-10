@@ -432,6 +432,23 @@ extern void dump_executable(std::span<const u8> data, const ppu_module<lv2_obj>*
 	}
 }
 
+#ifdef RPCS3_RA_ENABLED
+static std::vector<std::string> list_hardcore_violating_patches()
+{
+	std::vector<std::string> descriptions;
+
+	for (const auto* patch : g_fxo->get<patch_engine>().get_enabled_patches())
+	{
+		if (patch_engine::violates_hardcore_rules(*patch))
+		{
+			descriptions.push_back(patch->description.empty() ? "(unnamed)" : patch->description);
+		}
+	}
+
+	return descriptions;
+}
+#endif
+
 void Emulator::Init()
 {
 	// Log LLVM version
@@ -1911,6 +1928,22 @@ game_boot_result Emulator::Load(const std::string& title_id, bool is_disc_patch,
 			// Load patches from different locations
 			g_fxo->get<patch_engine>().append_global_patches();
 			g_fxo->get<patch_engine>().append_title_patches(m_title_id);
+
+#ifdef RPCS3_RA_ENABLED
+			if (rpcs3::ra::is_hardcore_enforced())
+			{
+				const std::vector<std::string> cheat_descs = list_hardcore_violating_patches();
+
+				if (!cheat_descs.empty())
+				{
+					BlockingCallFromMainThread([&cheat_descs, this]()
+					{
+						g_emu_callbacks.on_hardcore_cheat_patches_detected(cheat_descs);
+					});
+					return game_boot_result::hardcore_cheat_patches;
+				}
+			}
+#endif
 		}
 
 		// Set bdvd_dir

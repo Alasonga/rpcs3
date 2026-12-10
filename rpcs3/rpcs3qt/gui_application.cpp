@@ -1147,6 +1147,21 @@ void gui_application::create_callbacks()
 	};
 
 	g_emu_callbacks.make_video_source = [](){ return std::make_unique<qt_video_source_wrapper>(); };
+
+#ifdef RPCS3_RA_ENABLED
+	g_emu_callbacks.on_hardcore_cheat_patches_detected = [](const std::vector<std::string>& patches)
+	{
+		QString list;
+		for (const auto& p : patches)
+		{
+			list += QString("\n- %1").arg(QString::fromStdString(p));
+		}
+
+		QMessageBox::information(nullptr, QObject::tr("Hardcore Mode: Cheats Detected"),
+			QObject::tr("The following enabled game patches may violate RetroAchievements Hardcore Mode rules:%1\n\nThe game will not start. Disable Hardcore Mode or disable these patches to proceed.")
+				.arg(list));
+	};
+#endif
 }
 
 void gui_application::StartPlaytime(bool start_playtime = true)
