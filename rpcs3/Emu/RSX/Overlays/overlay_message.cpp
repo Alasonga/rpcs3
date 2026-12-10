@@ -1,11 +1,29 @@
 #include "stdafx.h"
 #include "overlay_message.h"
+#include "overlay_trophy_notification.h"
 #include "Emu/Cell/timers.hpp"
 
 namespace rsx
 {
 	namespace overlays
 	{
+		static constexpr u16 icon_gap = 8;
+		static constexpr f32 slide_duration_sec = 1.5f;
+		static constexpr u16 title_font_size = 14;
+
+		static constexpr s16 trophy_queue_x = 68;
+		static constexpr s16 trophy_queue_y = 55;
+		static constexpr s16 default_queue_x = 10;
+		static constexpr s16 default_queue_y = 8;
+
+		// The RSX thread writes this and the other overlays read it.
+		static atomic_t<s16> s_top_right_height{default_queue_y};
+
+		s16 get_message_top_right_height()
+		{
+			return s_top_right_height;
+		}
+
 		static u64 get_expiration_time(u64 duration)
 		{
 			if (duration == umax)
@@ -17,7 +35,7 @@ namespace rsx
 		}
 
 		template <typename T>
-		message_item::message_item(const T& msg_id, u64 expiration, std::shared_ptr<atomic_t<u32>> refs, std::shared_ptr<overlay_element> icon)
+		message_item::message_item(const T& msg_id, u64 expiration, std::shared_ptr<atomic_t<u32>> refs, std::shared_ptr<overlay_element> icon, std::optional<color4f> trophy_bg)
 		{
 			if constexpr (std::is_same_v<T, localized_string_id>)
 			{
@@ -47,12 +65,20 @@ namespace rsx
 			m_fade_out_animation.duration_sec = 1.f;
 			m_fade_out_animation.active = false;
 
-			back_color = color4f(0.25f, 0.25f, 0.25f, 0.85f);
+			m_trophy_style = trophy_bg.has_value();
+			back_color = trophy_bg.value_or(color4f(0.25f, 0.25f, 0.25f, 0.85f));
 
-			if (icon)
+			if (icon && m_trophy_style)
 			{
 				m_icon = icon;
-				m_icon->set_pos(m_text.x + m_text.w + 8, m_text.y);
+				set_size(m_margin + m_icon->w + icon_gap + m_text.w + m_margin, m_margin + std::max(m_text.h, m_icon->h) + m_margin);
+				m_slide_animation.duration_sec = slide_duration_sec;
+				m_slide_animation.type = animation_type::ease_in_out_cubic;
+			}
+			else if (icon)
+			{
+				m_icon = icon;
+				m_icon->set_pos(m_text.x + m_text.w + icon_gap, m_text.y);
 
 				set_size(m_margin + m_text.w + m_icon->w + m_margin, m_margin + std::max(m_text.h, m_icon->h) + m_margin);
 			}
@@ -61,9 +87,9 @@ namespace rsx
 				set_size(m_text.w + m_margin + m_margin, m_text.h + m_margin + m_margin);
 			}
 		}
-		template message_item::message_item(const std::string& msg_id, u64, std::shared_ptr<atomic_t<u32>>, std::shared_ptr<overlay_element>);
-		template message_item::message_item(const localized_string_id& msg_id, u64, std::shared_ptr<atomic_t<u32>>, std::shared_ptr<overlay_element>);
-		template message_item::message_item(const localized_string& msg_id, u64, std::shared_ptr<atomic_t<u32>>, std::shared_ptr<overlay_element>);
+		template message_item::message_item(const std::string& msg_id, u64, std::shared_ptr<atomic_t<u32>>, std::shared_ptr<overlay_element>, std::optional<color4f>);
+		template message_item::message_item(const localized_string_id& msg_id, u64, std::shared_ptr<atomic_t<u32>>, std::shared_ptr<overlay_element>, std::optional<color4f>);
+		template message_item::message_item(const localized_string& msg_id, u64, std::shared_ptr<atomic_t<u32>>, std::shared_ptr<overlay_element>, std::optional<color4f>);
 
 		void message_item::reset_expiration()
 		{
@@ -101,12 +127,47 @@ namespace rsx
 			m_is_compiled = false;
 		}
 
+		void message_item::set_title_text(std::string_view text)
+		{
+			m_title.set_font(title_font_size, "Arial");
+			m_title.set_text(text);
+			m_title.set_padding(4, 8, 4, 2);
+			m_title.auto_resize();
+			m_title.back_color.a = 0.f;
+
+			const u16 icon_w = m_icon ? static_cast<u16>(m_icon->w) + icon_gap : 0u;
+			const u16 icon_h = m_icon ? static_cast<u16>(m_icon->h) : 0u;
+			const u16 text_col_w = std::max(m_title.w, m_text.w);
+			const u16 text_col_h = m_title.h + m_text.h;
+
+			set_size(
+				static_cast<u16>(m_margin + icon_w + text_col_w + m_margin),
+				static_cast<u16>(m_margin + std::max(icon_h, text_col_h) + m_margin));
+
+			m_is_compiled = false;
+		}
+
 		void message_item::set_pos(s16 _x, s16 _y)
 		{
 			rounded_rect::set_pos(_x, _y);
-			m_text.set_pos(_x + m_margin, y + m_margin);
 
-			if (m_icon)
+			const bool icon_left = m_icon && m_trophy_style;
+			const s16 text_x = icon_left ? _x + m_margin + static_cast<s16>(m_icon->w) + icon_gap : _x + m_margin;
+
+			if (icon_left)
+				m_icon->set_pos(_x + m_margin, _y + m_margin);
+
+			if (!m_title.text.empty())
+			{
+				m_title.set_pos(text_x, _y + m_margin);
+				m_text.set_pos(text_x, _y + m_margin + static_cast<s16>(m_title.h));
+			}
+			else
+			{
+				m_text.set_pos(text_x, _y + m_margin);
+			}
+
+			if (m_icon && !m_trophy_style)
 			{
 				m_icon->set_pos(m_icon->x, m_text.y);
 			}
@@ -123,24 +184,30 @@ namespace rsx
 			// Disable caching
 			m_is_compiled = false;
 
-			compiled_resources = rounded_rect::get_compiled();
-			compiled_resources.add(m_text.get_compiled());
+			const f32 slide_x = m_slide_animation.active ? m_slide_animation.current.x : 0.f;
+
+			rounded_rect::get_compiled();
+
+			compiled_resource result;
+			result.add(compiled_resources, slide_x, 0.f);
+			if (!m_title.text.empty())
+				result.add(m_title.get_compiled(), slide_x, 0.f);
+			result.add(m_text.get_compiled(), slide_x, 0.f);
 			if (m_icon)
-			{
-				compiled_resources.add(m_icon->get_compiled());
-			}
+				result.add(m_icon->get_compiled(), slide_x, 0.f);
 
 			auto& current_animation = m_fade_in_animation.active
 				? m_fade_in_animation
 				: m_fade_out_animation;
+			current_animation.apply(result);
 
-			current_animation.apply(compiled_resources);
+			compiled_resources = std::move(result);
 			return compiled_resources;
 		}
 
 		void message_item::update(usz index, u64 timestamp_us, s16 x_offset, s16 y_offset)
 		{
-			if (m_cur_pos != index)
+			if (m_cur_pos != index || x != x_offset || y != y_offset)
 			{
 				m_cur_pos = index;
 				set_pos(x_offset, y_offset);
@@ -149,6 +216,24 @@ namespace rsx
 			if (!m_processed)
 			{
 				m_expiration_time = get_expiration_time(m_visible_duration);
+				if (m_icon && m_trophy_style)
+				{
+					m_slide_animation.current = {-f32(x + w), 0.f, 0.f};
+					m_slide_animation.end = {0.f, 0.f, 0.f};
+					m_slide_animation.active = true;
+				}
+			}
+
+			if (m_slide_animation.active)
+			{
+				m_slide_animation.update(timestamp_us);
+			}
+			else if (m_icon && m_trophy_style && !m_slide_out_started && timestamp_us + static_cast<u64>(m_slide_animation.duration_sec * 1'000'000) > get_expiration())
+			{
+				m_slide_out_started = true;
+				m_slide_animation.end = {-f32(x + w), 0.f, 0.f};
+				m_slide_animation.active = true;
+				m_slide_animation.update(timestamp_us);
 			}
 
 			if (m_fade_in_animation.active)
@@ -213,13 +298,17 @@ namespace rsx
 
 			if (vis_set.empty())
 			{
+				if (origin == message_pin_location::top_right)
+					s_top_right_height.store(default_queue_y);
 				return;
 			}
 
 			// Render reversed list. Oldest entries are furthest from the border
 			constexpr u16 spacing = 4;
-			s16 x_offset = 10;
-			s16 y_offset = 8;
+			const bool trophy_queue = origin == message_pin_location::top_left &&
+				std::any_of(vis_set.begin(), vis_set.end(), [](const message_item& item) { return item.is_trophy_style(); });
+			s16 x_offset = trophy_queue ? trophy_queue_x : default_queue_x;
+			s16 y_offset = trophy_queue ? trophy_queue_y : default_queue_y;
 			usz index = 0;
 
 			for (auto it = vis_set.rbegin(); it != vis_set.rend(); ++it, ++index)
@@ -239,11 +328,19 @@ namespace rsx
 					y_offset += (spacing + it->h);
 					break;
 				case message_pin_location::top_left:
-					it->update(index, cur_time, x_offset, y_offset);
+				{
+					const s16 actual_x = (trophy_queue && native_trophy_notification_active())
+						? static_cast<s16>(virtual_width - x_offset - it->w)
+						: x_offset;
+					it->update(index, cur_time, actual_x, y_offset);
 					y_offset += (spacing + it->h);
 					break;
 				}
+				}
 			}
+
+			if (origin == message_pin_location::top_right)
+				s_top_right_height.store(y_offset);
 		}
 
 		void message::update(u64 /*timestamp_us*/)
@@ -399,6 +496,59 @@ namespace rsx
 				{
 					msg_overlay->refresh();
 				}
+			}
+		}
+
+		std::deque<message_item>& message::ready_queue(message_pin_location location)
+		{
+			switch (location)
+			{
+			case message_pin_location::bottom_right: return m_ready_queue_bottom_right;
+			case message_pin_location::bottom_left:  return m_ready_queue_bottom_left;
+			case message_pin_location::top_right:    return m_ready_queue_top_right;
+			case message_pin_location::top_left:     break;
+			}
+
+			return m_ready_queue_top_left;
+		}
+
+		void message::queue_mastery_message(
+			std::string_view title_text,
+			std::string_view body_text,
+			u64 expiration,
+			std::shared_ptr<atomic_t<u32>> refs,
+			message_pin_location location,
+			std::shared_ptr<overlay_element> icon,
+			color4f bg_color)
+		{
+			std::lock_guard lock(m_mutex_queue);
+
+			auto& queue = ready_queue(location);
+			queue.emplace_back(std::string(body_text), expiration, std::move(refs), std::move(icon), bg_color);
+			queue.back().set_title_text(title_text);
+
+			visible = true;
+			refresh();
+		}
+
+		void queue_mastery_message(
+			std::string_view title_text,
+			std::string_view body_text,
+			u64 expiration,
+			std::shared_ptr<atomic_t<u32>> refs,
+			message_pin_location location,
+			std::shared_ptr<overlay_element> icon,
+			color4f bg_color)
+		{
+			if (auto manager = g_fxo->try_get<rsx::overlays::display_manager>())
+			{
+				auto msg_overlay = manager->get<rsx::overlays::message>();
+				if (!msg_overlay)
+				{
+					msg_overlay = std::make_shared<rsx::overlays::message>();
+					msg_overlay = manager->add(msg_overlay);
+				}
+				msg_overlay->queue_mastery_message(title_text, body_text, expiration, std::move(refs), location, std::move(icon), bg_color);
 			}
 		}
 
