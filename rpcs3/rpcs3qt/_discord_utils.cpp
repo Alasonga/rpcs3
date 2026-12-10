@@ -18,15 +18,19 @@ namespace discord
 		Discord_Shutdown();
 	}
 
-	void update_presence(const std::string& state, const std::string& details, bool reset_timer)
+	void update_presence(const std::string& state, const std::string& details, bool reset_timer, int64_t start_timestamp, const std::string& large_image_key, const std::string& large_image_text)
 	{
 		DiscordRichPresence discordPresence = {};
 		discordPresence.details = details.c_str();
-		discordPresence.state = state.c_str();
-		discordPresence.largeImageKey = "rpcs3_logo";
-		discordPresence.largeImageText = "RPCS3 is the world's first PlayStation 3 emulator.";
+		discordPresence.state = state.empty() ? nullptr : state.c_str();
+		discordPresence.largeImageKey = large_image_key.empty() ? "rpcs3_logo" : large_image_key.c_str();
+		discordPresence.largeImageText = large_image_text.empty() ? "RPCS3 is the world's first PlayStation 3 emulator." : large_image_text.c_str();
 
-		if (reset_timer)
+		if (start_timestamp != 0)
+		{
+			discordPresence.startTimestamp = start_timestamp;
+		}
+		else if (reset_timer)
 		{
 			discordPresence.startTimestamp = std::time(nullptr);
 		}
