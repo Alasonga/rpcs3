@@ -49,6 +49,14 @@ if(HAS_MEMORY_BREAKPOINTS)
     target_compile_definitions(rpcs3_emu PRIVATE RPCS3_HAS_MEMORY_BREAKPOINTS)
 endif()
 
+if(RPCS3_RA_ENABLED)
+    target_compile_definitions(rpcs3_emu PRIVATE RPCS3_RA_ENABLED=1)
+    if(WIN32)
+        target_compile_definitions(rpcs3_emu PRIVATE RC_CLIENT_SUPPORTS_RAINTEGRATION)
+        target_link_libraries(rpcs3_emu PRIVATE shlwapi)
+    endif()
+endif()
+
 # For stdafx.h
 target_include_directories(rpcs3_emu
     PUBLIC
@@ -744,6 +752,22 @@ target_link_libraries(rpcs3_emu
         3rdparty::zstd
         3rdparty::libcurl
 )
+
+if(RPCS3_RA_ENABLED)
+    target_sources(rpcs3_emu PRIVATE
+        RetroAchievements.cpp
+        RetroAchievements/ra_account.cpp
+        RetroAchievements/ra_http.cpp
+        RetroAchievements/ra_integration.cpp
+        RetroAchievements/ra_memory.cpp
+        RetroAchievements/ra_popups.cpp
+        RetroAchievements/ra_web_api.cpp
+        ra_config.cpp
+        RSX/Overlays/overlay_ra_achievement_list.cpp
+        RSX/Overlays/overlay_ra_indicators.cpp
+    )
+    target_link_libraries(rpcs3_emu PRIVATE 3rdparty::rcheevos)
+endif()
 
 if(APPLE)
     check_function_exists(clock_gettime HAVE_CLOCK_GETTIME)

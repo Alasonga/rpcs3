@@ -470,6 +470,11 @@
     <addaction name="separator"/>
     <addaction name="refreshGameListAct"/>
    </widget>
+   <widget class="QMenu" name="menuRetroAchievements">
+    <property name="title">
+     <string>RetroAchievements</string>
+    </property>
+   </widget>
    <widget class="QMenu" name="menuHelp">
     <property name="title">
      <string>Help</string>
@@ -501,6 +506,7 @@
    <addaction name="menuManage"/>
    <addaction name="menuUtilities"/>
    <addaction name="menuView"/>
+   <addaction name="menuRetroAchievements"/>
    <addaction name="menuHelp"/>
    <addaction name="menuUpdate_Available"/>
   </widget>

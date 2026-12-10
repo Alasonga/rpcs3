@@ -27,6 +27,10 @@
 #include "Utilities/StrUtil.h"
 #include "Utilities/bin_patch.h" // get_patches_path()
 
+#ifdef RPCS3_RA_ENABLED
+#include "Emu/RetroAchievements.h"
+#endif
+
 LOG_CHANNEL(log_cheat, "Cheat");
 
 cheat_manager_dialog* cheat_manager_dialog::inst = nullptr;
@@ -761,6 +765,14 @@ cheat_manager_dialog::cheat_manager_dialog(QWidget* parent)
 
 	connect(btn_apply, &QPushButton::clicked, [this](bool /*checked*/)
 	{
+#ifdef RPCS3_RA_ENABLED
+		if (rpcs3::ra::is_hardcore_enforced() && !Emu.IsStopped())
+		{
+			QMessageBox::information(this, tr("Hardcore Mode"),
+				tr("RAM modification is not available in Hardcore Mode."));
+			return;
+		}
+#endif
 		const int row = tbl_cheats->currentRow();
 		if (row < 0)
 		{

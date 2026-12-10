@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="src">
+      <UniqueIdentifier>{873a1746-f85f-4e35-a984-629086929ebe}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\rapi">
+      <UniqueIdentifier>{4cea97f4-05f3-452f-8a07-8a034f0217b9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\rcheevos">
+      <UniqueIdentifier>{7e5c2e66-03f6-4a10-9a1a-ea7b365966cb}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\rhash">
+      <UniqueIdentifier>{5890f17a-6fc3-45c0-b1da-2cf62be41b56}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="rcheevos\src\rc_client.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="rcheevos\src\rc_client_external.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="rcheevos\src\rc_compat.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="rcheevos\src\rc_util.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="rcheevos\src\rc_version.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="rcheevos\src\rapi\rc_api_common.c">
+      <Filter>src\rapi</Filter>
+    </ClCompile>
+    <ClCompile Include="rcheevos\src\rapi\rc_api_editor.c">
+      <Filter>src\rapi</Filter>
+    </ClCompile>
+    <ClCompile Include="rcheevos\src\rapi\rc_api_info.c">
+      <Filter>src\rapi</Filter>
+    </ClCompile>
+    <ClCompile Include="rcheevos\src\rapi\rc_api_runtime.c">
+      <Filter>src\rapi</Filter>
+    </ClCompile>
+    <ClCompile Include="rcheevos\src\rapi\rc_api_user.c">
+      <Filter>src\rapi</Filter>
+    </ClCompile>
+    <ClCompile Include="rcheevos\src\rcheevos\alloc.c">
+      <Filter>src\rcheevos</Filter>
+    </ClCompile>
+    <ClCompile Include="rcheevos\src\rcheevos\condition.c">
+      <Filter>src\rcheevos</Filter>
+    </ClCompile>
+    <ClCompile Include="rcheevos\src\rcheevos\condset.c">
+      <Filter>src\rcheevos</Filter>
+    </ClCompile>
+    <ClCompile Include="rcheevos\src\rcheevos\consoleinfo.c">
+      <Filter>src\rcheevos</Filter>
+    </ClCompile>
+    <ClCompile Include="rcheevos\src\rcheevos\format.c">
+      <Filter>src\rcheevos</Filter>
+    </ClCompile>
+    <ClCompile Include="rcheevos\src\rcheevos\lboard.c">
+      <Filter>src\rcheevos</Filter>
+    </ClCompile>
+    <ClCompile Include="rcheevos\src\rcheevos\memref.c">
+      <Filter>src\rcheevos</Filter>
+    </ClCompile>
+    <ClCompile Include="rcheevos\src\rcheevos\operand.c">
+      <Filter>src\rcheevos</Filter>
+    </ClCompile>
+    <ClCompile Include="rcheevos\src\rcheevos\rc_validate.c">
+      <Filter>src\rcheevos</Filter>
+    </ClCompile>
+    <ClCompile Include="rcheevos\src\rcheevos\richpresence.c">
+      <Filter>src\rcheevos</Filter>
+    </ClCompile>
+    <ClCompile Include="rcheevos\src\rcheevos\runtime.c">
+      <Filter>src\rcheevos</Filter>
+    </ClCompile>
+    <ClCompile Include="rcheevos\src\rcheevos\runtime_progress.c">
+      <Filter>src\rcheevos</Filter>
+    </ClCompile>
+    <ClCompile Include="rcheevos\src\rcheevos\trigger.c">
+      <Filter>src\rcheevos</Filter>
+    </ClCompile>
+    <ClCompile Include="rcheevos\src\rcheevos\value.c">
+      <Filter>src\rcheevos</Filter>
+    </ClCompile>
+    <ClCompile Include="rcheevos\src\rhash\cdreader.c">
+      <Filter>src\rhash</Filter>
+    </ClCompile>
+    <ClCompile Include="rcheevos\src\rhash\aes.c">
+      <Filter>src\rhash</Filter>
+    </ClCompile>
+    <ClCompile Include="rcheevos\src\rhash\hash.c">
+      <Filter>src\rhash</Filter>
+    </ClCompile>
+    <ClCompile Include="rcheevos\src\rhash\hash_disc.c">
+      <Filter>src\rhash</Filter>
+    </ClCompile>
+    <ClCompile Include="rcheevos\src\rhash\hash_encrypted.c">
+      <Filter>src\rhash</Filter>
+    </ClCompile>
+    <ClCompile Include="rcheevos\src\rhash\hash_rom.c">
+      <Filter>src\rhash</Filter>
+    </ClCompile>
+    <ClCompile Include="rcheevos\src\rhash\hash_zip.c">
+      <Filter>src\rhash</Filter>
+    </ClCompile>
+    <ClCompile Include="rcheevos\src\rhash\md5.c">
+      <Filter>src\rhash</Filter>
+    </ClCompile>
+    <ClCompile Include="rcheevos\src\rc_client_raintegration.c">
+      <Filter>src</Filter>
+    </ClCompile>
+  </ItemGroup>
+</Project>

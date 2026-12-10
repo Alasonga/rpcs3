@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
+    <Filter Include="Gui\retroachievements">
+      <UniqueIdentifier>{a6a5d113-08bf-4e25-a9ea-0077709b313c}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
     <Filter Include="Generated Files">
       <UniqueIdentifier>{71ED8ED8-ACB9-4CE9-BBE1-E00B30144E11}</UniqueIdentifier>
       <Extensions>cpp;c;cxx;moc;h;def;odl;idl;res;</Extensions>
@@ -579,6 +584,12 @@
     <ClCompile Include="rpcs3qt\_discord_utils.cpp">
       <Filter>Gui\utils</Filter>
     </ClCompile>
+    <ClCompile Include="rpcs3qt\ra_dialogs.cpp">
+      <Filter>Gui\retroachievements</Filter>
+    </ClCompile>
+    <ClCompile Include="rpcs3qt\ra_settings_dialog.cpp">
+      <Filter>Gui\retroachievements</Filter>
+    </ClCompile>
     <ClCompile Include="QTGeneratedFiles\Debug\moc_trophy_manager_dialog.cpp">
       <Filter>Generated Files\Debug</Filter>
     </ClCompile>
@@ -663,7 +674,13 @@
     <ClCompile Include="QTGeneratedFiles\Debug\moc_cheat_manager.cpp">
       <Filter>Generated Files\Debug</Filter>
     </ClCompile>
+    <ClCompile Include="QTGeneratedFiles\Debug\moc_ra_settings_dialog.cpp">
+      <Filter>Generated Files\Debug</Filter>
+    </ClCompile>
     <ClCompile Include="QTGeneratedFiles\Release\moc_cheat_manager.cpp">
+      <Filter>Generated Files\Release</Filter>
+    </ClCompile>
+    <ClCompile Include="QTGeneratedFiles\Release\moc_ra_settings_dialog.cpp">
       <Filter>Generated Files\Release</Filter>
     </ClCompile>
     <ClCompile Include="QTGeneratedFiles\Debug\moc_pkg_install_dialog.cpp">
@@ -1373,6 +1390,9 @@
     <ClInclude Include="rpcs3qt\_discord_utils.h">
       <Filter>Gui\utils</Filter>
     </ClInclude>
+    <ClInclude Include="rpcs3qt\ra_dialogs.h">
+      <Filter>Gui\retroachievements</Filter>
+    </ClInclude>
     <ClInclude Include="rpcs3qt\stylesheets.h">
       <Filter>Gui</Filter>
     </ClInclude>
@@ -1740,6 +1760,9 @@
     </CustomBuild>
     <CustomBuild Include="rpcs3qt\cheat_manager.h">
       <Filter>Gui\cheat manager</Filter>
+    </CustomBuild>
+    <CustomBuild Include="rpcs3qt\ra_settings_dialog.h">
+      <Filter>Gui\retroachievements</Filter>
     </CustomBuild>
     <CustomBuild Include="rpcs3qt\pkg_install_dialog.h">
       <Filter>Gui\misc dialogs</Filter>

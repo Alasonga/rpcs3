@@ -59,6 +59,7 @@ struct emu_callbacks
 	std::function<std::unique_ptr<class video_source>()> make_video_source;
 	std::function<void(bool)> enable_gamemode;
 	std::function<std::string(const std::string&)> get_database_config;
+	std::function<void(const std::vector<std::string>&)> on_hardcore_cheat_patches_detected;
 };
 
 extern emu_callbacks g_emu_callbacks;

@@ -664,6 +664,7 @@ namespace gui
 			case game_boot_result::firmware_missing: // Handled elsewhere
 			case game_boot_result::already_added: // Handled elsewhere
 			case game_boot_result::currently_restricted:
+			case game_boot_result::hardcore_cheat_patches: // Dialog already shown
 			case game_boot_result::no_errors:
 				return;
 			case game_boot_result::generic_error:

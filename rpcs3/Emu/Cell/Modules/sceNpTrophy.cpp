@@ -20,6 +20,11 @@
 
 #include "Utilities/StrUtil.h"
 
+#ifdef RPCS3_RA_ENABLED
+#include "Emu/ra_config.h"
+#include "Emu/RetroAchievements.h"
+#endif
+
 #include "Emu/Cell/lv2/sys_event.h"
 #include "Emu/Cell/lv2/sys_fs.h"
 
@@ -1104,6 +1109,19 @@ error_code sceNpTrophyUnlockTrophy(ppu_thread& ppu, u32 context, u32 handle, s32
 	{
 		return SCE_NP_TROPHY_ERROR_ALREADY_UNLOCKED;
 	}
+
+#ifdef RPCS3_RA_ENABLED
+	// RA already reports the achievement, so the unlock is accepted and dropped.
+	if (!g_cfg_ra.native_trophies.get() && rpcs3::ra::is_logged_in_or_pending())
+	{
+		if (platinumId)
+		{
+			*platinumId = SCE_NP_TROPHY_INVALID_TROPHY_ID;
+		}
+
+		return CELL_OK;
+	}
+#endif
 
 	vm::var<CellRtcTick> tick;
 	if (error_code error = cellRtcGetCurrentTick(ppu, tick))

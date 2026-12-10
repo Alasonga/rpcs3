@@ -44,6 +44,7 @@ cmake ..                                               \
     -DUSE_SYSTEM_FFMPEG=ON                             \
     -DUSE_SYSTEM_OPENAL=OFF                            \
     -DUSE_DISCORD_RPC=ON                               \
+    -DRPCS3_RA_ENABLED=ON                               \
     -DOpenGL_GL_PREFERENCE=LEGACY                      \
     -DWITH_LLVM=ON                                     \
     -DLLVM_DIR=/"${MSYS2}"/lib/cmake/llvm              \

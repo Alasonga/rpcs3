@@ -195,6 +195,17 @@ if(TARGET 3rdparty_openxr)
     target_sources(rpcs3_ui PRIVATE ../Input/openxr_handler.cpp)
 endif()
 
+if(RPCS3_RA_ENABLED)
+    target_compile_definitions(rpcs3_ui PRIVATE RPCS3_RA_ENABLED=1)
+    target_sources(rpcs3_ui PRIVATE ra_settings_dialog.cpp ra_dialogs.cpp)
+    target_include_directories(rpcs3_ui PRIVATE
+        "${CMAKE_SOURCE_DIR}/3rdparty/rcheevos/rcheevos/include"
+    )
+    if(WIN32)
+        target_compile_definitions(rpcs3_ui PRIVATE RC_CLIENT_SUPPORTS_RAINTEGRATION)
+    endif()
+endif()
+
 if(WIN32)
     target_sources(rpcs3_ui PRIVATE "../windows.qrc")
     set_source_files_properties("../windows.qrc" PROPERTIES 

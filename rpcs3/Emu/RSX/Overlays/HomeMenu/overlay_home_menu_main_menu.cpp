@@ -9,6 +9,10 @@
 #include "Emu/RSX/Overlays/overlay_manager.h"
 #include "Emu/System.h"
 #include "Emu/Cell/Modules/sceNpTrophy.h"
+#ifdef RPCS3_RA_ENABLED
+#include "Emu/RSX/Overlays/overlay_ra_achievement_list.h"
+#include "Emu/RetroAchievements.h"
+#endif
 
 extern atomic_t<bool> g_user_asked_for_recording;
 
@@ -89,6 +93,27 @@ namespace rsx
 					return page_navigation::stay;
 				});
 			}
+
+#ifdef RPCS3_RA_ENABLED
+			if (rpcs3::ra::is_logged_in())
+			{
+				add_item(home_menu::fa_icon::trophy, "RetroAchievements", [](pad_button btn) -> page_navigation
+				{
+					if (btn != pad_button::cross) return page_navigation::stay;
+
+					Emu.CallFromMainThread([]()
+					{
+						if (auto manager = g_fxo->try_get<rsx::overlays::display_manager>())
+						{
+							auto achs = rpcs3::ra::get_achievement_list();
+							auto game = rpcs3::ra::get_current_game_item();
+							manager->create<rsx::overlays::ra_achievement_list_overlay>()->show(std::move(achs), std::move(game));
+						}
+					});
+					return page_navigation::stay;
+				});
+			}
+#endif
 
 			add_item(home_menu::fa_icon::screenshot, get_localized_string(localized_string_id::HOME_MENU_SCREENSHOT), [](pad_button btn) -> page_navigation
 			{

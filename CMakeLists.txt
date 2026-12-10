@@ -36,6 +36,7 @@ option(STATIC_LINK_LLVM "Link against LLVM statically. This will get set to ON i
 option(USE_FAUDIO "FAudio audio backend" ON)
 option(USE_LIBEVDEV "libevdev-based joystick support" ON)
 option(USE_DISCORD_RPC "Discord rich presence integration" OFF)
+option(RPCS3_RA_ENABLED "RetroAchievements integration" OFF)
 option(USE_VULKAN "Vulkan render backend" ON)
 option(USE_OPENXR "OpenXR support for VR controllers and headsets (requires Vulkan)" ON)
 option(USE_PRECOMPILED_HEADERS "Use precompiled headers" OFF)

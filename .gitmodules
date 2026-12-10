@@ -112,3 +112,6 @@
 	path = 3rdparty/OpenXR/OpenXR-SDK
 	url = ../../KhronosGroup/OpenXR-SDK.git
 	ignore = dirty
+[submodule "3rdparty/rcheevos/rcheevos"]
+	path = 3rdparty/rcheevos/rcheevos
+	url = https://github.com/RetroAchievements/rcheevos.git

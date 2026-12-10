@@ -19,6 +19,10 @@
 #include "util/asm.hpp"
 #include "util/cctype.hpp"
 
+#ifdef RPCS3_RA_ENABLED
+#include "Emu/RetroAchievements.h"
+#endif
+
 enum registers : int
 {
 	ppu_r0,
@@ -149,7 +153,19 @@ register_editor_dialog::register_editor_dialog(QWidget *parent, CPUDisAsm* _disa
 	setLayout(vbox_panel);
 
 	// Events
-	connect(button_ok, &QAbstractButton::clicked, this, [this](){ OnOkay(); accept(); });
+	connect(button_ok, &QAbstractButton::clicked, this, [this]()
+	{
+#ifdef RPCS3_RA_ENABLED
+		if (rpcs3::ra::is_hardcore_enforced())
+		{
+			QMessageBox::information(this, tr("Hardcore Mode"),
+				tr("Register editing is not available in Hardcore Mode."));
+			return;
+		}
+#endif
+		OnOkay();
+		accept();
+	});
 	connect(button_cancel, &QAbstractButton::clicked, this, &register_editor_dialog::reject);
 	connect(m_register_combo, &QComboBox::currentTextChanged, this, [this](const QString&)
 	{

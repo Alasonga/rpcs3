@@ -24,6 +24,11 @@
 #include "Emu/Io/recording_config.h"
 #include "Input/pad_thread.h"
 
+#ifdef RPCS3_RA_ENABLED
+#include "Emu/RetroAchievements.h"
+#include "ra_dialogs.h"
+#endif
+
 #include <QApplication>
 #include <QDateTime>
 #include <QKeyEvent>
@@ -320,6 +325,12 @@ void gs_frame::handle_shortcut(gui::shortcuts::shortcut shortcut_key, const QKey
 		}
 		default:
 		{
+#ifdef RPCS3_RA_ENABLED
+			if (!rpcs3::ra::check_can_pause())
+			{
+				return;
+			}
+#endif
 			Emu.Pause();
 			return;
 		}
@@ -364,6 +375,13 @@ void gs_frame::handle_shortcut(gui::shortcuts::shortcut shortcut_key, const QKey
 			Emu.Restart();
 			break;
 		}
+
+#ifdef RPCS3_RA_ENABLED
+		if (!ra_dialogs::allow_savestate_use(nullptr))
+		{
+			return;
+		}
+#endif
 
 		// Reboot with savestate
 		boot_current_game_savestate(false, index);
