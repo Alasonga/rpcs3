@@ -1125,12 +1125,14 @@ namespace rsx
 			external_ref = raw_image;
 
 			adjust_padding();
+			m_is_compiled = false;
 		}
 
 		void image_view::clear_image()
 		{
 			image_resource_ref = image_resource_id::none;
 			external_ref = nullptr;
+			m_is_compiled = false;
 		}
 
 		void image_view::set_blur_strength(u8 strength)
